@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+openai==0.28
+sqlalchemy
+pandas
+openpyxl
+python-multipart
+pymupdf
+apscheduler
+stripe
+python-dotenv
