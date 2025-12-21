@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control - Agencia IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="container mx-auto p-4 md:p-8">
+        <div class="flex items-center mb-8 bg-white p-6 rounded-2xl shadow-sm">
+            <div class="bg-blue-600 p-3 rounded-full mr-4 text-white font-bold text-xl">IA</div>
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800">IA Agency Manager</h1>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 text-white">
+            <button onclick="irAPagar('mensual')" class="bg-blue-500 p-6 rounded-2xl shadow hover:bg-blue-600 transition">
+                <h3 class="text-xl font-bold">Plan Mensual</h3>
+                <p class="opacity-80">Acceso total por 30 días</p>
+            </button>
+            <button onclick="irAPagar('anual')" class="bg-purple-600 p-6 rounded-2xl shadow hover:bg-purple-700 transition">
+                <h3 class="text-xl font-bold">Plan Anual</h3>
+                <p class="opacity-80">Ahorra 2 meses con pago anual</p>
+            </button>
+        </div>
+
+        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-md mb-8">
+            <h2 class="text-xl font-bold mb-4 flex items-center">✨ Nueva Tarea de IA</h2>
+            <div class="space-y-4">
+                <input type="text" id="cliente" placeholder="Nombre del Cliente" class="w-full p-3 border rounded-xl">
+                <textarea id="instruccion" placeholder="¿Qué debe hacer la IA con tu archivo?" class="w-full p-3 border rounded-xl h-24"></textarea>
+                <input type="file" id="archivo" class="w-full p-2 text-sm text-gray-500">
+                <button onclick="procesarDocumento()" class="bg-green-600 text-white px-6 py-4 rounded-xl hover:bg-green-700 w-full font-bold text-lg">
+                    Procesar y Cobrar
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-md border-t-4 border-purple-500">
+            <h2 class="text-xl font-bold mb-4">📅 Programar Correo</h2>
+            <div class="grid grid-cols-1 gap-4">
+                <input type="email" id="emailDestino" placeholder="Email destino" class="p-3 border rounded-xl">
+                <input type="datetime-local" id="fechaEnvio" class="p-3 border rounded-xl">
+                <input type="text" id="asuntoCorreo" placeholder="Asunto" class="p-3 border rounded-xl">
+                <textarea id="mensajeCorreo" placeholder="Mensaje..." class="p-3 border rounded-xl h-24"></textarea>
+                <button onclick="programarMensaje()" class="bg-purple-600 text-white p-4 rounded-xl font-bold">Programar Envío</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function irAPagar(plan) {
+            const cliente = document.getElementById('cliente').value;
+            if (!cliente) return alert("Por favor, escribe un nombre de cliente primero.");
+            const res = await fetch(`/crear-sesion-pago?nombre_cliente=${cliente}&tipo_plan=${plan}`, {method: 'POST'});
+            const data = await res.json();
+            window.location.href = data.url;
+        }
+
+        async function procesarDocumento() {
+            const formData = new FormData();
+            formData.append('cliente', document.getElementById('cliente').value);
+            formData.append('instruccion', document.getElementById('instruccion').value);
+            formData.append('archivo', document.getElementById('archivo').files[0]);
+            alert("Enviando a la IA... espera el resultado.");
+            const res = await fetch('/analizar-documento', {method: 'POST', body: formData});
+            const data = await res.json();
+            alert(data.analisis);
+        }
+
+        async function programarMensaje() {
+            const fechaRaw = document.getElementById('fechaEnvio').value;
+            const fechaProcesada = fechaRaw.replace("T", " ") + ":00";
+            const params = new URLSearchParams({
+                email_destino: document.getElementById('emailDestino').value,
+                asunto: document.getElementById('asuntoCorreo').value,
+                mensaje: document.getElementById('mensajeCorreo').value,
+                fecha_envio: fechaProcesada
+            });
+            const res = await fetch('/programar-correo?' + params, {method: 'POST'});
+            if(res.ok) alert("✅ Correo programado con éxito");
+        }
+    </script>
+</body>
+</html>
